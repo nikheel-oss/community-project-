@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  CheckCircle2,
   Download,
   Edit3,
   FileSpreadsheet,
@@ -34,6 +35,10 @@ export function BudgetPage() {
   // Monthly budget form
   const [budgetVal, setBudgetVal] = useState(String(data.budget || ''));
 
+  useEffect(() => {
+    setBudgetVal(data.budget ? String(data.budget) : '');
+  }, [data.budget]);
+
   // Category budget form
   const expCats = getCategoriesForType(data, 'expense');
   const [catBudgetName, setCatBudgetName] = useState(expCats[0] || 'Groceries');
@@ -48,6 +53,12 @@ export function BudgetPage() {
   const [recCategory, setRecCategory] = useState(expCats[0] || 'Housing');
   const [recDesc, setRecDesc] = useState('');
   const [recAccountId, setRecAccountId] = useState(data.accounts[0]?.id || 'acc_bank');
+
+  useEffect(() => {
+    if (data.accounts.length > 0 && !data.accounts.some((a) => a.id === recAccountId)) {
+      setRecAccountId(data.accounts[0].id);
+    }
+  }, [data.accounts, recAccountId]);
 
   // Ledger filters
   const [search, setSearch] = useState('');
@@ -159,7 +170,11 @@ export function BudgetPage() {
   const saveRecurring = (e: React.FormEvent) => {
     e.preventDefault();
     const amt = Number(recAmount);
-    const dayNum = Math.round(Number(recDay));
+    const rawDay = Math.round(Number(recDay));
+    const dayNum =
+      recFrequency === 'weekly' || recFrequency === 'biweekly'
+        ? Math.max(0, Math.min(6, Number.isFinite(rawDay) ? rawDay : 1))
+        : Math.max(1, Math.min(31, Number.isFinite(rawDay) ? rawDay : 1));
     if (!(amt > 0) || !recDesc.trim()) {
       notify('Enter a valid description and amount');
       return;
@@ -203,6 +218,29 @@ export function BudgetPage() {
 
     notify(editingRecId ? 'Recurring rule updated' : 'Recurring rule added');
     resetRecForm();
+  };
+
+  const postRecurringNow = (r: RecurringRule) => {
+    const newTx: Transaction = {
+      id: uid(),
+      type: r.type,
+      amount: r.amount,
+      category: r.category,
+      date: toIsoDate(new Date()),
+      description: r.description,
+      accountId: r.accountId || data.accounts[0]?.id,
+      rec: r.id,
+    };
+    updateData((prev) => ({
+      ...prev,
+      transactions: [...prev.transactions, newTx],
+    }));
+    notify(`Logged "${r.description}" today`, () => {
+      updateData((prev) => ({
+        ...prev,
+        transactions: prev.transactions.filter((t) => t.id !== newTx.id),
+      }));
+    });
   };
 
   const handleDeleteTx = (tx: Transaction) => {
@@ -389,7 +427,7 @@ export function BudgetPage() {
           )}
         </div>
 
-        <form onSubmit={saveRecurring} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pb-5 border-b border-slate-100 dark:border-slate-800/80">
+        <form onSubmit={saveRecurring} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pb-5 border-b border-slate-100 dark:border-slate-800/80">
           <select
             value={recType}
             onChange={(e) => {
@@ -410,13 +448,14 @@ export function BudgetPage() {
             value={recDesc}
             onChange={(e) => setRecDesc(e.target.value)}
             placeholder="e.g. House rent or SIP"
-            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B0F18] px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100"
+            className="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B0F18] px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100"
           />
 
           <input
             type="number"
             min="1"
             step="0.01"
+            inputMode="decimal"
             required
             value={recAmount}
             onChange={(e) => setRecAmount(e.target.value)}
@@ -466,15 +505,28 @@ export function BudgetPage() {
             />
           )}
 
+          <select
+            value={recCategory}
+            onChange={(e) => setRecCategory(e.target.value)}
+            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B0F18] px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100"
+          >
+            {recCats.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+
           <div className="flex gap-2">
             <select
-              value={recCategory}
-              onChange={(e) => setRecCategory(e.target.value)}
+              value={recAccountId}
+              onChange={(e) => setRecAccountId(e.target.value)}
+              aria-label="Account for recurring rule"
               className="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B0F18] px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100"
             >
-              {recCats.map((c) => (
-                <option key={c} value={c}>
-                  {c}
+              {data.accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
                 </option>
               ))}
             </select>
@@ -491,6 +543,7 @@ export function BudgetPage() {
           <div className="divide-y divide-slate-100 dark:divide-slate-800/80 mt-2">
             {data.recurring.map((r) => {
               const nextDate = getNextDueDate(r);
+              const accName = data.accounts.find((a) => a.id === r.accountId)?.name;
               return (
                 <div key={r.id} className={`py-3 flex flex-wrap items-center justify-between gap-3 ${r.paused ? 'opacity-60' : ''}`}>
                   <div className="min-w-0">
@@ -498,11 +551,12 @@ export function BudgetPage() {
                       {r.description}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 capitalize">
-                      {r.frequency} · {r.category} · {r.paused ? 'Paused' : `Next: ${nextDate}`}
+                      {r.frequency} · {r.category}
+                      {accName ? ` · ${accName}` : ''} · {r.paused ? 'Paused' : `Next: ${nextDate}`}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     <span
                       className={`text-sm font-semibold font-num ${
                         r.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100'
@@ -513,6 +567,16 @@ export function BudgetPage() {
                     </span>
 
                     <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        title="Log this occurrence today"
+                        onClick={() => postRecurringNow(r)}
+                        className="min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1"
+                      >
+                        <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                        Post now
+                      </button>
+
                       <button
                         type="button"
                         title={r.paused ? 'Resume' : 'Pause'}
@@ -708,48 +772,36 @@ export function BudgetPage() {
         </div>
 
         {filteredTx.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                  <th className="py-2.5 px-3 text-left font-medium">Date</th>
-                  <th className="py-2.5 px-3 text-left font-medium">Description</th>
-                  <th className="py-2.5 px-3 text-left font-medium">Category</th>
-                  <th className="py-2.5 px-3 text-left font-medium">Account</th>
-                  <th className="py-2.5 px-3 text-right font-medium">Amount</th>
-                  <th className="py-2.5 px-3 text-right font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                {filteredTx.slice(0, limit).map((tx) => {
-                  const acc = data.accounts.find((a) => a.id === tx.accountId)?.name || '—';
-                  const toAcc = tx.toAccountId
-                    ? data.accounts.find((a) => a.id === tx.toAccountId)?.name
-                    : undefined;
-                  return (
-                    <tr
-                      key={tx.id}
-                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition-colors"
+          <>
+            {/* Mobile Tap-List View */}
+            <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800/80">
+              {filteredTx.slice(0, limit).map((tx) => {
+                const acc = data.accounts.find((a) => a.id === tx.accountId)?.name || '—';
+                const toAcc = tx.toAccountId
+                  ? data.accounts.find((a) => a.id === tx.toAccountId)?.name
+                  : undefined;
+                return (
+                  <div
+                    key={tx.id}
+                    className="py-3 flex items-center justify-between gap-2 min-h-[58px]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => openTxModal(tx.id)}
+                      className="flex-1 min-w-0 text-left py-1 active:opacity-75"
                     >
-                      <td className="py-3 px-3 text-xs font-num text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                        {tx.date}
-                      </td>
-                      <td className="py-3 px-3 text-sm font-medium text-slate-900 dark:text-slate-100 max-w-[240px] truncate">
-                        {tx.description || '—'}
-                        {tx.rec && (
-                          <span className="ml-2 text-[11px] text-slate-400 font-normal">· Recurring</span>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                        {tx.splits
-                          ? `Split: ${tx.splits.map((s) => s.category).join(', ')}`
-                          : tx.category}
-                      </td>
-                      <td className="py-3 px-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                        {toAcc ? `${acc} → ${toAcc}` : acc}
-                      </td>
-                      <td
-                        className={`py-3 px-3 text-right font-num font-semibold whitespace-nowrap ${
+                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+                        {tx.description || tx.category}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {tx.splits ? `Split (${tx.splits.length})` : tx.category} ·{' '}
+                        {toAcc ? `${acc} → ${toAcc}` : acc} · {tx.date}
+                      </p>
+                    </button>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span
+                        className={`text-sm font-semibold font-num mr-1 ${
                           tx.type === 'income'
                             ? 'text-emerald-600 dark:text-emerald-400'
                             : tx.type === 'transfer'
@@ -759,45 +811,113 @@ export function BudgetPage() {
                       >
                         {tx.type === 'income' ? '+' : tx.type === 'transfer' ? '⇄ ' : '−'}
                         {formatMoney(tx.amount, hide)}
-                      </td>
-                      <td className="py-3 px-3 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => openTxModal(tx.id)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
-                            aria-label="Edit transaction"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteTx(tx)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-                            aria-label="Delete transaction"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTx(tx)}
+                        className="min-w-[40px] min-h-[40px] grid place-items-center rounded-lg text-slate-400 hover:text-rose-500"
+                        aria-label="Delete transaction"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+                    <th className="py-2.5 px-3 text-left font-medium">Date</th>
+                    <th className="py-2.5 px-3 text-left font-medium">Description</th>
+                    <th className="py-2.5 px-3 text-left font-medium">Category</th>
+                    <th className="py-2.5 px-3 text-left font-medium">Account</th>
+                    <th className="py-2.5 px-3 text-right font-medium">Amount</th>
+                    <th className="py-2.5 px-3 text-right font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  {filteredTx.slice(0, limit).map((tx) => {
+                    const acc = data.accounts.find((a) => a.id === tx.accountId)?.name || '—';
+                    const toAcc = tx.toAccountId
+                      ? data.accounts.find((a) => a.id === tx.toAccountId)?.name
+                      : undefined;
+                    return (
+                      <tr
+                        key={tx.id}
+                        className="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition-colors"
+                      >
+                        <td className="py-3 px-3 text-xs font-num text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          {tx.date}
+                        </td>
+                        <td className="py-3 px-3 text-sm font-medium text-slate-900 dark:text-slate-100 max-w-[240px] truncate">
+                          {tx.description || '—'}
+                          {tx.rec && (
+                            <span className="ml-2 text-[11px] text-slate-400 font-normal">· Recurring</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                          {tx.splits
+                            ? `Split: ${tx.splits.map((s) => s.category).join(', ')}`
+                            : tx.category}
+                        </td>
+                        <td className="py-3 px-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          {toAcc ? `${acc} → ${toAcc}` : acc}
+                        </td>
+                        <td
+                          className={`py-3 px-3 text-right font-num font-semibold whitespace-nowrap ${
+                            tx.type === 'income'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : tx.type === 'transfer'
+                              ? 'text-blue-600 dark:text-blue-400'
+                              : 'text-slate-900 dark:text-slate-100'
+                          }`}
+                        >
+                          {tx.type === 'income' ? '+' : tx.type === 'transfer' ? '⇄ ' : '−'}
+                          {formatMoney(tx.amount, hide)}
+                        </td>
+                        <td className="py-3 px-3 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => openTxModal(tx.id)}
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
+                              aria-label="Edit transaction"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteTx(tx)}
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                              aria-label="Delete transaction"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
 
             {filteredTx.length > limit && (
               <div className="pt-4 text-center">
                 <button
                   type="button"
                   onClick={() => setLimit((l) => l + 50)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300"
+                  className="min-h-[44px] px-5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300"
                 >
                   Show more ({filteredTx.length - limit} remaining)
                 </button>
               </div>
             )}
-          </div>
+          </>
         ) : (
           <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
             No matching transactions found. Adjust your filters or add a new entry.

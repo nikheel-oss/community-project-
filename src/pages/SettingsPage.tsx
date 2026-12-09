@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Download, Lock, Plus, Trash2, Upload } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import {
@@ -28,6 +28,10 @@ export function SettingsPage() {
   const [pinInput, setPinInput] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setName(data.settings.name);
+  }, [data.settings.name]);
 
   const handleSaveName = (e: React.FormEvent) => {
     e.preventDefault();

@@ -175,9 +175,10 @@ export function TransactionModal() {
       aria-labelledby="tx-modal-title"
     >
       <div
-        className="w-full sm:max-w-lg bg-white dark:bg-[#111622] border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
+        className="w-full sm:max-w-lg bg-white dark:bg-[#111622] border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mt-2.5 sm:hidden" />
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
           <h2 id="tx-modal-title" className="text-base font-semibold text-slate-900 dark:text-slate-100">
             {existing ? 'Edit transaction' : 'Add transaction'}
@@ -185,7 +186,7 @@ export function TransactionModal() {
           <button
             type="button"
             onClick={closeTxModal}
-            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 grid place-items-center"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />

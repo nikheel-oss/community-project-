@@ -144,23 +144,23 @@ export function DashboardPage() {
 
       {/* Toolbar Row */}
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
-        <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-1">
+        <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-0.5">
           <button
             type="button"
             onClick={() => setViewMonth(shiftMonth(viewMonth, -1))}
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] grid place-items-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors active:scale-95"
             aria-label="Previous month"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="min-w-[140px] text-center text-sm font-semibold text-slate-900 dark:text-slate-100 px-2">
+          <span className="min-w-[128px] sm:min-w-[140px] text-center text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 px-2">
             {formatMonthLabel(viewMonth)}
           </span>
           <button
             type="button"
             disabled={viewMonth >= currentMonth}
             onClick={() => setViewMonth(shiftMonth(viewMonth, 1))}
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+            className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] grid place-items-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors active:scale-95"
             aria-label="Next month"
           >
             <ChevronRight className="w-4 h-4" />
@@ -171,7 +171,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => setCsvModalOpen(true)}
-            className="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap active:scale-[0.98]"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
             Import CSV
@@ -179,7 +179,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap active:scale-[0.98]"
           >
             <Printer className="w-3.5 h-3.5" />
             Print
@@ -187,41 +187,41 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* 4-Column KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#111622] p-5">
+      {/* 4-Column KPI Strip (2x2 on mobile, 4-col on xl) */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#111622] p-4 sm:p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Monthly income</span>
-            <ArrowUpRight className="w-4 h-4 text-emerald-500" />
+            <span className="truncate">Monthly income</span>
+            <ArrowUpRight className="w-4 h-4 text-emerald-500 shrink-0" />
           </div>
-          <div className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-num">
+          <div className="mt-2 text-lg sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-num truncate">
             {formatMoney(totals.income, hide)}
           </div>
-          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
             {formatDeltaText(totals.income, prevTotals.income)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#111622] p-5">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#111622] p-4 sm:p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Monthly expenses</span>
-            <ArrowDownLeft className="w-4 h-4 text-amber-500" />
+            <span className="truncate">Monthly expenses</span>
+            <ArrowDownLeft className="w-4 h-4 text-amber-500 shrink-0" />
           </div>
-          <div className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-num">
+          <div className="mt-2 text-lg sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-num truncate">
             {formatMoney(totals.expense, hide)}
           </div>
-          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
             {formatDeltaText(totals.expense, prevTotals.expense)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#111622] p-5">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#111622] p-4 sm:p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Cash flow surplus</span>
-            <Wallet className="w-4 h-4 text-slate-400" />
+            <span className="truncate">Cash flow surplus</span>
+            <Wallet className="w-4 h-4 text-slate-400 shrink-0" />
           </div>
           <div
-            className={`mt-2.5 text-2xl font-bold tracking-tight font-num ${
+            className={`mt-2 text-lg sm:text-2xl font-bold tracking-tight font-num truncate ${
               totals.balance < 0
                 ? 'text-rose-600 dark:text-rose-400'
                 : 'text-slate-900 dark:text-slate-100'
@@ -229,20 +229,20 @@ export function DashboardPage() {
           >
             {formatMoney(totals.balance, hide)}
           </div>
-          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
             Savings rate · <span className="font-num font-semibold text-slate-700 dark:text-slate-200">{totals.savingsRate}%</span>
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#111622] p-5">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#111622] p-4 sm:p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Net worth</span>
-            <Scale className="w-4 h-4 text-emerald-500" />
+            <span className="truncate">Net worth</span>
+            <Scale className="w-4 h-4 text-emerald-500 shrink-0" />
           </div>
-          <div className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-num">
+          <div className="mt-2 text-lg sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-num truncate">
             {formatMoney(netWorth.netWorth, hide)}
           </div>
-          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 truncate">
+          <p className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
             Assets {formatMoney(netWorth.totalAssets, hide)} · Debt {formatMoney(netWorth.totalLiabilities, hide)}
           </p>
         </div>

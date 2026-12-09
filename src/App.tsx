@@ -72,7 +72,16 @@ function PinLockScreen() {
 }
 
 function AppShell() {
-  const { page, toast, dismissToast, openTxModal, closeTxModal, txModalOpen, isLocked } = useFinance();
+  const {
+    page,
+    toast,
+    dismissToast,
+    openTxModal,
+    closeTxModal,
+    txModalOpen,
+    isLocked,
+    sidebarCollapsed,
+  } = useFinance();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -102,11 +111,15 @@ function AppShell() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] dark:bg-[#0A0D14] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen bg-[#F7F8FA] dark:bg-[#0A0D14] text-slate-900 dark:text-slate-100 overflow-x-hidden">
       <Sidebar />
 
-      <main className="lg:pl-64 pb-24 lg:pb-12">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <main
+        className={`pb-24 lg:pb-12 transition-[padding] duration-200 ease-out ${
+          sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-64'
+        }`}
+      >
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
           <Topbar />
 
           <AnimatePresence mode="wait">

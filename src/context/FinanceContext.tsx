@@ -41,6 +41,10 @@ interface FinanceContextValue {
   setCsvModalOpen: (v: boolean) => void;
   isLocked: boolean;
   unlockApp: () => void;
+  sidebarCollapsed: boolean;
+  toggleSidebarCollapsed: () => void;
+  mobileDrawerOpen: boolean;
+  setMobileDrawerOpen: (v: boolean) => void;
 }
 
 const FinanceContext = createContext<FinanceContextValue | null>(null);
@@ -87,6 +91,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   const [editingTxId, setEditingTxId] = useState<string | null>(null);
   const [csvModalOpen, setCsvModalOpen] = useState(false);
   const [isLocked, setIsLocked] = useState<boolean>(() => Boolean(readInitialData().settings.pinHash));
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
 
   useEffect(() => {
     try {
@@ -297,6 +303,10 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         setCsvModalOpen,
         isLocked,
         unlockApp: () => setIsLocked(false),
+        sidebarCollapsed,
+        toggleSidebarCollapsed: () => setSidebarCollapsed((v) => !v),
+        mobileDrawerOpen,
+        setMobileDrawerOpen,
       }}
     >
       {children}

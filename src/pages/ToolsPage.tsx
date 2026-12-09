@@ -57,9 +57,10 @@ export function ToolsPage() {
     const i = r / 1200;
     const fv = (months: number) =>
       i > 0 ? m * ((Math.pow(1 + i, months) - 1) / i) * (1 + i) : m * months;
+    const chartYears = Math.max(1, Math.min(50, Math.round(y)));
     const totalVal = fv(y * 12);
     const invested = m * y * 12;
-    const series = Array.from({ length: Math.round(y) }, (_, idx) => {
+    const series = Array.from({ length: chartYears }, (_, idx) => {
       const yr = idx + 1;
       const inv = m * yr * 12;
       const val = fv(yr * 12);
@@ -74,9 +75,10 @@ export function ToolsPage() {
     const y = Math.min(60, Math.max(0, Number(fdYears) || 0));
     const f = Number(fdFreq) || 4;
     if (p <= 0 || y <= 0) return null;
+    const chartYears = Math.max(1, Math.min(50, Math.round(y)));
     const fv = (yr: number) => p * Math.pow(1 + r / 100 / f, f * yr);
     const maturity = fv(y);
-    const series = Array.from({ length: Math.round(y) }, (_, idx) => {
+    const series = Array.from({ length: chartYears }, (_, idx) => {
       const yr = idx + 1;
       return { year: yr, principal: p, gains: Math.max(0, fv(yr) - p) };
     });
@@ -120,13 +122,13 @@ export function ToolsPage() {
   return (
     <section className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#111622] p-6">
       {/* Segmented filter tabs */}
-      <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-6 w-fit">
+      <div className="flex gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-6 max-w-full w-fit overflow-x-auto no-scrollbar">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               tab === t.id
                 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
