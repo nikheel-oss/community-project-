@@ -1,0 +1,6 @@
+{
+  "name": "SmartFinance",
+  "description": "Private personal finance command center — household budget, multi-account tracking, debt payoff, savings goals, calculators, Indian schemes and financial literacy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

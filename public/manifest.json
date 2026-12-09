@@ -1,0 +1,10 @@
+{
+  "name": "SmartFinance",
+  "short_name": "SmartFinance",
+  "description": "Private personal finance command center — budget tracker, accounts, debt payoff, savings goals, calculators and financial literacy.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0D14",
+  "theme_color": "#0A0D14",
+  "icons": []
+}
